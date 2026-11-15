@@ -23,17 +23,15 @@
   libxkbcommon,
 }: let
   # EAP builds expire ~30 days after their release date and then refuse to
-  # start ("This build of kotlin-server has expired"). GitHub releases and the
-  # JetBrains release feed both lag behind the CDN, so when the current build
-  # dies check the VS Code Marketplace build number in
-  # https://github.com/Kotlin/kotlin-lsp/issues and fetch it straight from the
-  # CDN path below -- the tarball is published there before it is announced.
-  version = "263.6379.0";
+  # start ("This build of kotlin-server has expired"). version and hash are
+  # bumped by ./update-kotlin-lsp.sh, which the "Update kotlin-lsp" GitHub
+  # workflow runs weekly; run it by hand if the build expires in between.
+  version = "271.2085.0";
 
   sources = {
     x86_64-linux = {
       url = "https://download.jetbrains.com/language-server/kotlin-server/${version}/kotlin-server-${version}.tar.gz";
-      sha256 = "1k7pygw5vrhy4p25ala65i6ja1618v6brcjdlbhmzz62bm2s935b";
+      hash = "sha256-45jnmQJ/QXSeoz+qV0cDB9E9QPkQlhhYx+MK29d4rgg=";
     };
   };
 
@@ -45,7 +43,7 @@ in
     pname = "kotlin-lsp";
     inherit version;
 
-    src = fetchurl {inherit (source) url sha256;};
+    src = fetchurl {inherit (source) url hash;};
 
     nativeBuildInputs = [autoPatchelfHook makeWrapper];
 

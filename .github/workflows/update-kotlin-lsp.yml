@@ -1,0 +1,33 @@
+name: Update kotlin-lsp
+
+# Os builds EAP do Kotlin LSP expiram em ~30 dias. Este workflow sobe a versão
+# em pkgs/kotlin-lsp.nix toda semana; o hook post-merge reconstrói o sistema
+# no próximo git pull.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Atualizar pkgs/kotlin-lsp.nix
+        id: update
+        run: |
+          ./pkgs/update-kotlin-lsp.sh | tee out.txt
+          echo "summary=$(tail -n1 out.txt)" >> "$GITHUB_OUTPUT"
+          rm out.txt
+
+      - name: Commit
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: ${{ steps.update.outputs.summary }}"
+          git push
