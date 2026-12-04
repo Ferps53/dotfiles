@@ -26,12 +26,12 @@
   # start ("This build of kotlin-server has expired"). version and hash are
   # bumped by ./update-kotlin-lsp.sh, which the "Update kotlin-lsp" GitHub
   # workflow runs weekly; run it by hand if the build expires in between.
-  version = "271.2085.0";
+  version = "271.3588.0";
 
   sources = {
     x86_64-linux = {
       url = "https://download.jetbrains.com/language-server/kotlin-server/${version}/kotlin-server-${version}.tar.gz";
-      hash = "sha256-45jnmQJ/QXSeoz+qV0cDB9E9QPkQlhhYx+MK29d4rgg=";
+      hash = "sha256-AjLPlZ/1nhOMfOLoZlAYykYiytEIjWOqcn5bT2znNxc=";
     };
   };
 
