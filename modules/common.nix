@@ -38,6 +38,26 @@
   time.timeZone = "America/Sao_Paulo";
   i18n.defaultLocale = "en_US.UTF-8";
 
+  # Catppuccin Macchiato, usado pelo ly e pelos TTYs. O blackhole-macchiato.dur depende desta ordem
+  console.colors = [
+    "1e2030" # 0 mantle
+    "ed8796" # 1 red
+    "a6da95" # 2 green
+    "eed49f" # 3 yellow
+    "2c3d63" # 4 azul muito escuro
+    "3d5485" # 5 azul escuro (no lugar do magenta)
+    "8bd5ca" # 6 teal
+    "7f90b5" # 7 azul acinzentado
+    "5b6078" # 8 surface2
+    "ee99a0" # 9 maroon
+    "a6da95" # 10 green
+    "f4dbd6" # 11 rosewater
+    "5582dd" # 12 shade(blue, 0.8)
+    "5a78b5" # 13 azul médio (no lugar do magenta claro)
+    "91d7e3" # 14 sky
+    "cad3f5" # 15 text
+  ];
+
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     loader = {
@@ -50,6 +70,20 @@
     displayManager = {
       ly = {
         enable = true;
+        settings = {
+          bigclock = "en";
+          bigclock_seconds = true;
+
+          animation = "dur_file";
+          dur_file_path = "${./ly/blackhole-macchiato.dur}";
+
+          # O console só tem 16 cores: cada valor escolhe uma posição de console.colors
+          bg = "0x00000000"; # 0: mantle
+          fg = "0x00CAD3F5"; # 15: text
+          border_fg = "0x00606AD7"; # 12: shade(blue, 0.8)
+          error_bg = "0x00000000"; # 0: mantle
+          error_fg = "0x00D76A6A"; # 9: maroon
+        };
       };
     };
     xserver = {
