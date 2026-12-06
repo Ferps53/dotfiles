@@ -1,6 +1,6 @@
 # Migração para o Home Manager
 
-**Estado:** planejada, nada migrado  
+**Estado:** em andamento. Base dendrítica (`parts/`) e fish migrados em 06/12/2026  
 **Objetivo:** substituir o GNU Stow e declarar os programas do usuário no Home Manager, incluindo o Firefox com extensões e temas.
 
 ## Princípios
@@ -9,7 +9,7 @@
 2. **Módulo nativo primeiro.** Use `programs.*` ou `services.*` quando existirem. Uma configuração declarada em Nix é melhor que um arquivo copiado.
 3. **Sem atalhos.** Nada de linkar pastas em massa nem de usar `force = true` para evitar colisões. Links antigos são removidos no passo de cada programa.
 4. **Mudanças passam por rebuild.** As únicas exceções com `mkOutOfStoreSymlink` são o Neovim, que já funciona assim, e o `hyprland.lua`. Uma exceção nova precisa de um motivo escrito.
-5. **Os dois hosts continuam compilando.** Tudo que é comum vai para `home/modules/`; o que é específico vai para `home/ferps-home.nix` ou `home/work-home.nix`.
+5. **Os dois hosts continuam compilando.** Cada programa vira uma funcionalidade em `parts/` (padrão dendrítico), ligada nos hosts que a usam; o que é específico de um host vai para `parts/hosts/<host>.nix` ou para o legado em `home/ferps-home.nix` e `home/work-home.nix`.
 
 ## Situação atual
 
@@ -18,7 +18,7 @@
 | NixOS (`modules/common.nix`) | quase todos os pacotes, incluindo os programas de usuário |
 | Home Manager (`home/modules/`) | temas GTK e Qt, Neovim, virtualização, zathura |
 | Stow | `.config/{dunst,hypr,kitty,rofi,rofi-wifi-menu,swaylock,tmux,waybar}`, `.icons`, `bluetooth.sh` |
-| Fora do repositório | `~/.config/fish`, `~/.config/kitty/current-theme.conf` e os perfis do Firefox |
+| Fora do repositório | `~/.config/kitty/current-theme.conf` e os perfis do Firefox |
 
 ## Como migrar um programa
 
@@ -31,7 +31,7 @@ Esta é a receita usada em todas as fases.
 
 **2. Declarar**
 
-- [ ] Criar `home/modules/<programa>.nix` (ou uma pasta, se houver arquivos auxiliares) e importar em `home/modules/common.nix`
+- [ ] Criar `parts/<assunto>/<programa>.nix` com `flake.modules.homeManager.<programa>` (e `flake.modules.nixos.<programa>`, se houver parte de sistema), e ligar em `parts/hosts/*.nix`
 - [ ] Traduzir a configuração atual sem mudar comportamento; melhorias ficam para outro commit
 - [ ] Remover o pacote de `environment.systemPackages`, porque o módulo já o instala
 - [ ] Rodar `git add` nos arquivos novos, porque o flake só enxerga o que o git rastreia
@@ -88,7 +88,7 @@ As fases vão do menor risco ao maior. A ordem das fases 1 a 5 pode mudar; a fas
 
 - [ ] Commitar o trabalho pendente (`CLAUDE.md`, `README.md`, temas)
 - [ ] Avaliar o `catppuccin/nix` (programas cobertos, compatibilidade com o `nixos-unstable` e com o tema já declarado) e decidir o tema
-- [ ] Criar a estrutura de `home/modules/`, com um arquivo por programa
+- [x] Criar a estrutura dendrítica: `flake-parts` + `import-tree` em `parts/`, com o legado importado pelos hosts (06/12/2026, `drvPath` idêntico antes e depois)
 
 ### Fase 1: ferramentas simples
 
@@ -105,7 +105,7 @@ Sem estado e sem impacto na sessão. Servem para validar a receita.
 
 - [ ] **`kitty`** (`programs.kitty`): incorporar o `current-theme.conf`, que só existe localmente, antes de remover o link
 - [ ] **`tmux`** (`programs.tmux`): trocar o TPM e os plugins em `.config/tmux` (`catppuccin-tmux`, `tmux-sensible`, `tmux-yank`) por `programs.tmux.plugins`
-- [ ] **`fish`** (`programs.fish`): levar `~/.config/fish` para o repositório antes, porque hoje não é versionado. Revisar `conf.d`, `fish_plugins` e `fishline`. Manter `programs.fish.enable` no sistema, porque é o shell de login
+- [x] **`fish`** (`parts/shell/fish.nix`): declarado com o bobthefish de `pkgs.fishPlugins`, sem fisher, fishline nem Oh My Fish. `programs.fish.enable` e o shell de login ficam na parte NixOS do mesmo arquivo. Ativado no `ferps-home` em 06/12/2026; falta ativar no `ferps-work`
 
 ### Fase 3: serviços da sessão
 
@@ -221,7 +221,8 @@ O módulo `wayland.windowManager.hyprland` da versão fixada não menciona confi
 
 ## Riscos
 
-- **Dados locais:** `current-theme.conf`, `~/.config/fish` e os perfis do Firefox não estão no git. Faça a cópia antes de qualquer remoção.- **Serviços que não sobem:** se o `graphical-session.target` não ativar como esperado, os serviços da fase 3 não iniciam. Por isso a investigação vem antes.
+- **Dados locais:** `current-theme.conf` e os perfis do Firefox não estão no git. Faça a cópia antes de qualquer remoção.
+- **Serviços que não sobem:** se o `graphical-session.target` não ativar como esperado, os serviços da fase 3 não iniciam. Por isso a investigação vem antes.
 - **Sem barra ou papel de parede:** migrar a sessão em ambiente gráfico pode exigir reiniciar a sessão para ver o resultado. Tenha um terminal aberto e o rollback à mão.
 - **Dois hosts:** o `ferps-work` só é testado de verdade quando estiver naquele computador.
 

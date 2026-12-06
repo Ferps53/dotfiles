@@ -101,7 +101,6 @@
   programs = {
     nix-ld.enable = true;
     hyprland.enable = true;
-    fish.enable = true;
   };
 
   xdg.portal = {
@@ -114,7 +113,6 @@
     uid = 1000;
     description = "Ferps";
     extraGroups = ["networkmanager" "wheel" "video" "docker"];
-    shell = pkgs.fish;
   };
 
   fonts.packages = with pkgs; [
@@ -138,7 +136,7 @@
 
   programs.java = {
     enable = true;
-    package = pkgs.jdk21;
+    package = pkgs.jdk25;
   };
 
   programs.direnv.enable = true;
