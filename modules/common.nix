@@ -227,6 +227,7 @@
         with python-pkgs; [
           requests
         ]))
+      signal-desktop
     ];
 
     sessionVariables = {
