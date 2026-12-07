@@ -170,7 +170,6 @@
       cliphist
       rofi
       wlogout
-      hyprpaper
       hyprlock
       hyprshot
       libreoffice

@@ -47,6 +47,8 @@ O `flake.nix` só chama o `flake-parts` com `import-tree ./parts`: todo `.nix` e
 - **Hosts:** `parts/hosts/<host>.nix` monta o `nixosConfigurations.<host>` com as funcionalidades e o legado.
 - `parts/home-manager.nix` integra o Home Manager (`useGlobalPkgs`, `useUserPackages`, `backupFileExtension = "backup"`).
 
+Funcionalidade nova entra sempre como módulo em `parts/<assunto>/<nome>.nix`, nunca no legado (`modules/`, `home/`, `hosts/<host>/configuration.nix`). Pacotes que só a funcionalidade usa ficam dentro dela (ex.: `runtimeInputs` de um `writeShellApplication`), não no `systemPackages` comum. Valores que já existem em outro módulo são lidos de lá (`config`, ou `osConfig` num módulo do Home Manager) em vez de copiados. Exemplo: `parts/desktop/dur-wallpaper.nix`.
+
 O legado continua importado pelos hosts e vai sendo quebrado em funcionalidades de `parts/`:
 
 - Sistema: `hosts/<host>/configuration.nix` importa `modules/common.nix` e mais `modules/personal.nix` (home) ou `modules/work.nix` (work).

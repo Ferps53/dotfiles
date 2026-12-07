@@ -18,6 +18,7 @@ in {
         home-manager.users.ferps.imports = [
           ../../home/ferps-home.nix
           homeManager.fish
+          homeManager.dur-wallpaper
         ];
       }
     ];
