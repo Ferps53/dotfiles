@@ -39,12 +39,27 @@ O flake só enxerga arquivos rastreados pelo git. Um arquivo novo referenciado p
 
 As configurações vêm de dois mecanismos diferentes, e é preciso saber qual gerencia cada arquivo.
 
-### Nix: pacotes, serviços e temas
+### Nix: padrão dendrítico em `parts/`, com legado em migração
 
-- `flake.nix` define um `nixosConfiguration` por host e integra o Home Manager como módulo do NixOS (`useGlobalPkgs`, `useUserPackages`, `backupFileExtension = "backup"`).
+O `flake.nix` só chama o `flake-parts` com `import-tree ./parts`: todo `.nix` em `parts/` é um módulo do flake-parts, carregado sem precisar de import. A pasta não se chama `modules/` porque esse nome ainda é do legado.
+
+- **Funcionalidades** (ex.: `parts/shell/fish.nix`): um arquivo por assunto, que publica as suas partes em `flake.modules.nixos.<nome>` e `flake.modules.homeManager.<nome>`. Uma funcionalidade nova entra no host pela lista de `modules` (NixOS) e por `home-manager.users.ferps.imports` (Home Manager).
+- **Hosts:** `parts/hosts/<host>.nix` monta o `nixosConfigurations.<host>` com as funcionalidades e o legado.
+- `parts/home-manager.nix` integra o Home Manager (`useGlobalPkgs`, `useUserPackages`, `backupFileExtension = "backup"`).
+
+O legado continua importado pelos hosts e vai sendo quebrado em funcionalidades de `parts/`:
+
 - Sistema: `hosts/<host>/configuration.nix` importa `modules/common.nix` e mais `modules/personal.nix` (home) ou `modules/work.nix` (work).
 - Usuário: `home/ferps-home.nix` ou `home/work-home.nix` importam `home/modules/common.nix`. Os temas GTK, Qt e de ícones (Catppuccin Macchiato, Papirus) ficam nesse `common.nix`.
 - `pkgs/` tem pacotes próprios, e `nixpkgs.overlays` fica em `modules/common.nix`.
+
+Para provar que uma reorganização não muda nada, compare o `drvPath` antes e depois. É só avaliação, sem compilar:
+
+```sh
+nix eval --raw .#nixosConfigurations.ferps-home.config.system.build.toplevel.drvPath
+```
+
+Se mudar, `nix run nixpkgs#nix-diff -- <antes.drv> <depois.drv>` mostra o motivo. Trocar `users.ferps = import arquivo` por `users.ferps.imports = [arquivo]` só altera a ordem dos pacotes no perfil.
 
 ### Stow: arquivos em `.config/`
 
@@ -52,6 +67,10 @@ As configurações vêm de dois mecanismos diferentes, e é preciso saber qual g
 
 - `~/.config/hypr` é uma pasta real com um symlink por arquivo, então um arquivo novo ali precisa de um novo link.
 - Não há `.stow-local-ignore`, então `stow .` também tentaria linkar `home/`, `hosts/`, `flake.nix` etc. Use `stow -n` para simular antes.
+
+### Fish
+
+Vem de `parts/shell/fish.nix`, com o prompt bobthefish de `pkgs.fishPlugins`. Não há fisher nem Oh My Fish. Só o `fish_variables` em `~/.config/fish` fica fora do Nix, porque é estado do shell.
 
 ### Neovim: fora dos dois
 

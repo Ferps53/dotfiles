@@ -20,6 +20,13 @@
     ];
   };
 
+  # Sem cudaSupport, o obs-nvenc-test não acha libnvidia-encode e o NVENC some do OBS
+  nixpkgs.overlays = [
+    (final: prev: {
+      obs-studio = prev.obs-studio.override {cudaSupport = true;};
+    })
+  ];
+
   services.xserver.videoDrivers = ["nvidia"];
   boot.kernelParams = ["nvidia_drm.modeset=1" "nvidia_drm.fbdev=1"];
 
