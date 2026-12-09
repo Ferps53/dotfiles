@@ -100,12 +100,6 @@
 
   programs = {
     nix-ld.enable = true;
-    hyprland.enable = true;
-  };
-
-  xdg.portal = {
-    enable = true;
-    extraPortals = [pkgs.xdg-desktop-portal-gtk];
   };
 
   users.users.ferps = {
@@ -170,18 +164,12 @@
       cliphist
       rofi
       wlogout
-      hyprpaper
-      hyprlock
-      hyprshot
       libreoffice
       ffmpeg
       docker
       psmisc
       spotify
       fastfetch
-      discord
-      hypridle
-      hyprpolkitagent
       playerctl
       brightnessctl
       bibata-cursors
@@ -259,6 +247,7 @@
         with python-pkgs; [
           requests
         ]))
+      signal-desktop
     ];
 
     sessionVariables = {
@@ -278,8 +267,6 @@
       PRISMA_QUERY_ENGINE_LIBRARY = "${pkgs.prisma-engines}/lib/libquery_engine.node";
       PRISMA_FMT_BINARY = "${pkgs.prisma-engines}/bin/prisma-fmt";
     };
-
-    pathsToLink = ["/share/hypr"];
   };
   security.rtkit.enable = true;
   nixpkgs.config.allowUnfree = true;
