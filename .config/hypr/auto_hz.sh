@@ -31,7 +31,7 @@ function atualizar_energia
         
         # BATERIA: Cai para 60Hz mantendo a posição e escala
         set RESOLUTION "$WIDTH"x"$HEIGHT"@60
-        hyprctl keyword monitor "$MONITOR,$RESOLUTION,$POSITION,$SCALE"
+        hyprctl eval "hl.monitor({ output = \"$MONITOR\", mode = \"$RESOLUTION\", position = \"$POSITION\", scale = $SCALE })"
         brightnessctl set 25%
         
         notify-send -t 2000 "Modo Bateria" "Tela: 60Hz | Brilho: 25% 🔋"
@@ -41,7 +41,7 @@ function atualizar_energia
         
         # TOMADA: Sobe para 165Hz mantendo a posição e escala
         set RESOLUTION "$WIDTH"x"$HEIGHT"@165
-        hyprctl keyword monitor "$MONITOR,$RESOLUTION,$POSITION,$SCALE"
+        hyprctl eval "hl.monitor({ output = \"$MONITOR\", mode = \"$RESOLUTION\", position = \"$POSITION\", scale = $SCALE })"
         brightnessctl set 100%
         
         notify-send -t 2000 "Modo Tomada" "Tela: 165Hz | Brilho: 100% ⚡"
