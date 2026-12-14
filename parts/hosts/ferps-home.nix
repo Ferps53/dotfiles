@@ -15,12 +15,14 @@ in {
       nixos.home-manager
       nixos.fish
       nixos.hyprland
+      nixos.gaming
       {
         home-manager.users.ferps.imports = [
           ../../home/ferps-home.nix
           homeManager.fish
           homeManager.dur-wallpaper
           homeManager.dorion
+          homeManager.gaming
         ];
       }
     ];

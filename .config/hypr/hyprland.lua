@@ -228,3 +228,10 @@ hl.window_rule({
 	size = "480 270",
 	move = "monitor_w-490 monitor_h-280",
 })
+
+-- Jogos sem vsync (depende de general.allow_tearing)
+hl.window_rule({
+	name = "games-tearing",
+	match = { class = "^Vintage Story$" },
+	immediate = true,
+})
